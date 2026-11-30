@@ -14,22 +14,13 @@ public sealed class OnboardingForm : Form
     protected override void OnShown(EventArgs e)
     {
         base.OnShown(e);
-        // Scale the layout now that DeviceDpi is reliable (PMv2 applies the window's
-        // DPI before OnShown). OnDpiChanged handles subsequent changes (monitor moves).
         ApplyScale(DeviceDpi / 96f);
     }
 
-    /// <summary>
-    /// Scales every control's location and size (and the form size) by the display
-    /// DPI relative to the 96 dpi design baseline, matching PopupPanel. WinForms'
-    /// PMv2 awareness already auto-scales fonts, so scaling the fixed pixel layout
-    /// by the same factor keeps window, margins, and text growing together.
-    /// </summary>
     private void ApplyScale(float scale)
     {
         if (Math.Abs(scale - 1f) < 0.001f) return;
 
-        // Restore the design baseline first so a repeated DPI change never compounds.
         Size = _designSize;
         foreach (var kv in _designLayout)
         {
@@ -61,8 +52,6 @@ public sealed class OnboardingForm : Form
     public OnboardingForm()
     {
         Text = "Welcome to GazeStick";
-        // We scale the layout ourselves (see ScaleLayout) so AutoScaleMode stays None,
-        // matching PopupPanel.
         AutoScaleMode = AutoScaleMode.None;
         Size = new Size(436, 300);
         StartPosition = FormStartPosition.CenterScreen;

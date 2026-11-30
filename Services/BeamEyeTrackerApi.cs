@@ -265,12 +265,6 @@ namespace Eyeware.BeamEyeTracker
             return version;
         }
 
-        /// <summary>
-        /// Updates the viewport geometry of a live API handle so that normalized
-        /// gaze coordinates are computed against the current display bounds.
-        /// Call after any monitor configuration or resolution change while the
-        /// Beam Eye Tracker app is connected.
-        /// </summary>
         public void UpdateViewportGeometry(ViewportGeometry newViewportGeometry)
         {
             ThrowIfDisposed();

@@ -6,7 +6,6 @@ internal static class VirtualPadAxisConverter
 {
     public static byte ToDualShock4X(short value) => ToDualShock4Axis(value, invert: false);
 
-    // XInput uses positive Y for up; a HID/DS4 Y axis uses lower values for up.
     public static byte ToDualShock4Y(short value) => ToDualShock4Axis(value, invert: true);
 
     private static byte ToDualShock4Axis(short value, bool invert)

@@ -162,12 +162,6 @@ public class NumericAdjuster : UserControl
 
     private void UpdateLayout()
     {
-        // Scale the inner controls by the display DPI so they grow with the fonts that
-        // WinForms' PMv2 awareness auto-scales. Called from Resize, which PopupPanel
-        // triggers when it scales this control's size in OnShown — at that point
-        // DeviceDpi is reliable. Without this the fixed-height +/- buttons keep their
-        // design height while the 12pt font grows, so the text loses its bottom margin
-        // as the display scale rises.
         float s = DeviceDpi / 96f;
         int buttonWidth = (int)Math.Round(40 * s);
         int gap = (int)Math.Round(4 * s);

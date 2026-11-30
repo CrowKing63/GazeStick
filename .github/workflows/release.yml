@@ -34,7 +34,6 @@ jobs:
         shell: pwsh
         run: scripts/fetch-sdk.ps1
 
-      # --- Portable build (framework-dependent) ---
       - name: Publish (portable)
         run: dotnet publish -c Release -r win-x64 --self-contained false -p:Version=${{ env.RELEASE_VERSION }} -o publish-portable
       - name: Copy DLL (portable)
@@ -44,7 +43,6 @@ jobs:
         shell: pwsh
         run: Compress-Archive -Path publish-portable\* -DestinationPath "GazeStick-portable-${{ env.RELEASE_VERSION }}-win-x64.zip"
 
-      # --- Installer build (self-contained) ---
       - name: Publish (installer)
         run: dotnet publish -c Release -r win-x64 --self-contained true -p:Version=${{ env.RELEASE_VERSION }} -o publish-installer
       - name: Copy DLL (installer)
@@ -54,7 +52,6 @@ jobs:
         shell: pwsh
         run: iscc scripts/setup.iss /DMyAppVersion="${{ env.RELEASE_VERSION }}" /DSourcePath="$Env:GITHUB_WORKSPACE\publish-installer"
 
-      # --- Release ---
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
@@ -91,9 +88,6 @@ jobs:
             - **High-Risk Use Prohibition:** This software must not be used in high-risk environments or safety-critical applications where any software malfunction or interruption could lead to personal injury, loss of life, or physical/environmental damage.
             - **Data Privacy:** Eye-tracking / gaze data is processed entirely locally on your machine and is used only for controller mapping. No gaze data is logged, recorded, or transmitted to any remote server without your explicit consent.
 
-  # MSIX (Microsoft Store) package — isolated job so a packing failure does not
-  # break the portable/installer release. Not uploaded to GitHub Releases; kept
-  # only as a workflow artifact for Store submission (unsigned).
   msix:
     runs-on: windows-latest
 
@@ -104,16 +98,10 @@ jobs:
         with:
           dotnet-version: '8.0.x'
 
-      # Fetch the Beam SDK DLL (required in every package). The msix job is a
-      # separate checkout from build, so it must fetch its own copy into lib/.
       - name: Fetch Beam SDK
         shell: pwsh
         run: scripts/fetch-sdk.ps1
 
-      # Self-contained single-file bundles the .NET runtime into GazeStick.exe so
-      # the Store package has no runtime dependency. beam_eye_tracker_client.dll
-      # is copied in by the csproj AfterBuild target as a separate file and is
-      # picked up when we copy the whole publish dir into staging.
       - name: Publish (MSIX, self-contained single-file)
         run: >
           dotnet publish GazeStick.csproj
@@ -126,13 +114,10 @@ jobs:
           -p:EnableCompressionInSingleFile=true
           -o dist/publish-msix
 
-      # The Beam SDK DLL must ship in every package (AGENTS.md). Fail fast if it is
-      # missing from the publish dir.
       - name: Copy DLL (MSIX)
         shell: pwsh
         run: Copy-Item lib/beam_eye_tracker_client.dll dist/publish-msix/
 
-      # Stage + MakeAppx pack (unsigned; Microsoft re-signs on Store submission).
       - name: Package MSIX
         shell: pwsh
         run: scripts/package-msix.ps1 -Version "${{ github.ref_name }}" -BuildDir dist/publish-msix

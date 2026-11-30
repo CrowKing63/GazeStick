@@ -53,9 +53,6 @@ public sealed class TrayApplicationContext : ApplicationContext
         _pad.ErrorOccurred += OnError;
 
         _hotkeyWindow.HotkeyPressed += ToggleActive;
-        // Primary display-change detection: WM_DISPLAYCHANGE is broadcast to every
-        // window on monitor configuration/resolution changes, including virtual
-        // displays. The 10 s fallback poll inside the tracker guards against misses.
         _hotkeyWindow.DisplayChanged += () => _tracker.RequestGeometryUpdate();
 
         InitializeServices();
@@ -86,11 +83,6 @@ public sealed class TrayApplicationContext : ApplicationContext
         if (!_pad.Initialize(_settings.OutputType))
         {
             _trayIcon.Text = "GazeStick — ViGEm Error";
-            // Store (MSIX) builds must not direct users to acquire software from
-            // outside the Microsoft Store (certification policy 10.1.5), so they
-            // show no dialog at all — the tray text carries the state silently.
-            // Portable builds keep the GitHub install prompt, which is fine outside
-            // the Store.
             if (!UpdateChecker.IsMsixInstall)
             {
                 var result = MessageBox.Show(
@@ -109,8 +101,6 @@ public sealed class TrayApplicationContext : ApplicationContext
         _reconnectTimer = new System.Windows.Forms.Timer();
         _reconnectTimer.Tick += ReconnectTimerTick;
 
-        // Apply the configured target display before the first Start() so the
-        // initial viewport geometry is computed against the right screen.
         _tracker.TargetDisplay = _settings.TargetDisplay;
 
         _tracker.Start();
@@ -135,8 +125,6 @@ public sealed class TrayApplicationContext : ApplicationContext
 
     private async void CheckForUpdateAsync()
     {
-        // Store (MSIX) installs run under C:\Program Files\WindowsApps\ and are
-        // auto-updated by Microsoft Store, so skip the GitHub release check.
         if (UpdateChecker.IsMsixInstall) return;
 
         try
@@ -195,8 +183,6 @@ public sealed class TrayApplicationContext : ApplicationContext
 
     private void OnViewportChanged(Eyeware.BeamEyeTracker.ViewportGeometry geom)
     {
-        // A debounced geometry change landed. Show a one-shot tray banner so the
-        // user knows the stick neutral point was re-mapped to the current display.
         try
         {
             _trayIcon.ShowBalloonTip(4000, "GazeStick",
@@ -207,7 +193,6 @@ public sealed class TrayApplicationContext : ApplicationContext
 
     private void OnTargetDisplayMissing(string deviceName)
     {
-        // The selected display disappeared; the tracker fell back to primary.
         try
         {
             _trayIcon.ShowBalloonTip(5000, "GazeStick",
@@ -339,7 +324,6 @@ public sealed class TrayApplicationContext : ApplicationContext
         };
         _popup.TargetDisplayChanged += deviceName =>
         {
-            // Persist the selection and re-map the viewport to that display.
             _settings.TargetDisplay = deviceName;
             SettingsManager.Save(_settings);
             _tracker.TargetDisplay = deviceName;
@@ -368,8 +352,6 @@ public sealed class TrayApplicationContext : ApplicationContext
         SettingsManager.ApplyPreset(_settings, index);
         SettingsManager.Save(_settings);
 
-        // Reflect the preset's values in the popup controls. The Value setters do
-        // not fire ValueChanged, so no re-save loop is triggered.
         if (_popup != null && !_popup.IsDisposed)
         {
             _popup.DeadzoneValue = _settings.Deadzone;
@@ -406,7 +388,6 @@ public sealed class TrayApplicationContext : ApplicationContext
         _settings.StartActive = true;
         _settings.StartWithWindows = false;
         _settings.TargetDisplay = "";
-        // Reset all three presets to stock values and return to preset 1.
         for (int i = 0; i < _settings.Presets.Length; i++)
             _settings.Presets[i] = new Preset();
         _settings.ActivePreset = 0;
@@ -528,8 +509,6 @@ public sealed class TrayApplicationContext : ApplicationContext
             }
             else if (m.Msg == WM_DISPLAYCHANGE)
             {
-                // Broadcast by Windows on any monitor configuration or resolution
-                // change (including virtual-display hot-plug). Primary detection path.
                 DisplayChanged?.Invoke();
             }
             base.WndProc(ref m);

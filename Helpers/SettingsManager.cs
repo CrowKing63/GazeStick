@@ -32,10 +32,6 @@ public static class SettingsManager
                     if (settings != null)
                     {
                         Normalize(settings);
-                        // Migration: old settings files predate the Presets key. Seed
-                        // preset 1 from the legacy top-level values so a user's custom
-                        // configuration becomes their first preset instead of being
-                        // replaced by defaults on upgrade.
                         if (!hasPresetsKey)
                             settings.Presets[0] = SnapshotOf(settings);
                         return settings;
@@ -44,16 +40,11 @@ public static class SettingsManager
             }
             catch
             {
-                // Ignore and return defaults
             }
         }
         return new AppSettings();
     }
 
-    /// <summary>
-    /// Repairs a loaded settings object: clamps ActivePreset to 0-2 and regenerates
-    /// the preset array if it is missing or shorter than three entries (corrupt file).
-    /// </summary>
     private static void Normalize(AppSettings settings)
     {
         settings.ActivePreset = Math.Clamp(settings.ActivePreset, 0, 2);
@@ -61,7 +52,6 @@ public static class SettingsManager
             settings.Presets = new[] { new Preset(), new Preset(), new Preset() };
     }
 
-    /// <summary>Copies the top-level six adjustable values into a fresh Preset.</summary>
     private static Preset SnapshotOf(AppSettings s) => new()
     {
         Deadzone = s.Deadzone,
@@ -72,9 +62,6 @@ public static class SettingsManager
         CurvePower = s.CurvePower,
     };
 
-    /// <summary>
-    /// Copies the active preset's six values onto the top-level (live) fields.
-    /// </summary>
     public static void ApplyPreset(AppSettings settings, int index)
     {
         var p = settings.Presets[Math.Clamp(index, 0, 2)];
@@ -87,10 +74,6 @@ public static class SettingsManager
         settings.ActivePreset = Math.Clamp(index, 0, 2);
     }
 
-    /// <summary>
-    /// Writes one changed live value into both the top-level field and the active
-    /// preset, so real-time edits are stored per preset without a second save.
-    /// </summary>
     public static void UpdateValue(AppSettings settings, string key, double value)
     {
         var p = settings.Presets[settings.ActivePreset];
@@ -104,7 +87,6 @@ public static class SettingsManager
         }
     }
 
-    /// <summary>Writes a changed curve type into both the live field and the active preset.</summary>
     public static void UpdateCurve(AppSettings settings, CurveType curve)
     {
         settings.Curve = curve;
@@ -128,7 +110,6 @@ public static class SettingsManager
             }
             catch
             {
-                // Ignore write failures
             }
         }
     }

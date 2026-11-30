@@ -109,7 +109,6 @@ public sealed class VirtualPadService : IVirtualPadService
             }
             catch
             {
-                // Keep tracking alive if the driver disconnects unexpectedly.
             }
         }
     }

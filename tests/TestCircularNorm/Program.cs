@@ -1,13 +1,3 @@
-// Tests for circular normalization fix (v1.1.1+).
-//
-// Three algorithms compared:
-//   BASELINE = v1.0.2 reference: raw dx/dy, no circular norm (axis clamp only)
-//   OLD      = v1.1.0 buggy:     nxRaw/nyRaw distance, circular norm at end
-//   NEW      = v1.1.1 fix:       raw dx/dy, circular norm at end
-//
-// Pass criteria:
-//   - Cardinal direction: NEW must match BASELINE exactly (same sensitivity)
-//   - Diagonal direction: NEW magnitude must be <= 1.0 (capped)
 
 static (double nx, double ny, double mag) MapV102(double gazeX, double gazeY,
     double deadzone, double sensitivity)
@@ -82,25 +72,20 @@ Console.WriteLine("  1) Cardinal: NEW nx/ny must MATCH BASELINE exactly (same se
 Console.WriteLine("  2) Diagonal:  NEW magnitude must be <= 1.0 (circular clamp works)");
 Console.WriteLine();
 
-// ── Test points ──
 var points = new List<(string label, double gx, double gy, bool isDiag)>
 {
-    // Cardinal
     ("Center",      0.500, 0.500, false),
     ("Right edge",  1.000, 0.500, false),
     ("Left edge",   0.000, 0.500, false),
     ("Top edge",    0.500, 0.000, false),
     ("Bottom edge", 0.500, 1.000, false),
-    // Mid-cardinal (specific dx/dy values for accuracy check)
     ("R=0.7",       0.700, 0.500, false),
     ("R=0.8",       0.800, 0.500, false),
     ("R=0.9",       0.900, 0.500, false),
-    // Diagonal
     ("Top-Left",    0.000, 0.000, true),
     ("Top-Right",   1.000, 0.000, true),
     ("Bottom-Left", 0.000, 1.000, true),
     ("Bottom-Right",1.000, 1.000, true),
-    // Off-diagonal (asymmetric)
     ("R=0.9,T=0.7", 0.900, 0.300, true),
     ("R=0.8,T=0.6", 0.800, 0.400, true),
 };
@@ -154,7 +139,6 @@ Console.WriteLine($"Diagonal direction tests: {passDiagonal} passed, {failDiagon
 bool allPass = failCardinal == 0 && failDiagonal == 0;
 Console.WriteLine($"Overall: {(allPass ? "ALL PASS" : "FAILURES DETECTED")}");
 
-// ── Deadzone diagnostic ──
 Console.WriteLine();
 Console.WriteLine("═══ DEADZONE DIAGNOSTIC ═══");
 Console.WriteLine("Pixel distance from center at deadzone exit (16:9 screen 1920x1080).");
@@ -163,8 +147,6 @@ Console.WriteLine();
 
 int screenW = 1920, screenH = 1080;
 
-// distance = sqrt(dx*dx + dy*dy) = deadzone
-// For cardinal: |dx| = deadzone, dy = 0
 double dxRight = deadzone;
 double pxRight = dxRight * screenW;
 Console.WriteLine($"Deadzone setting: {deadzone}");

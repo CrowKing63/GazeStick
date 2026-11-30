@@ -14,18 +14,10 @@ public interface ITrackingService : IDisposable
     bool IsConnected { get; }
     ViewportGeometry CurrentGeometry { get; }
 
-    /// <summary>
-    /// The display device name to target (empty = primary screen). Setting it
-    /// re-maps the viewport geometry.
-    /// </summary>
     string TargetDisplay { get; set; }
 
     void Start();
     void Stop();
 
-    /// <summary>
-    /// Requests a viewport-geometry re-computation and (debounced) update. Called
-    /// on display-change events and by the fallback poll.
-    /// </summary>
     void RequestGeometryUpdate();
 }

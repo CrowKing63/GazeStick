@@ -45,7 +45,6 @@ public sealed class PopupPanel : Form
     public event Action<double>? CurvePowerChanged;
     public event Action<bool>? AutoStartChanged;
     public event Action<OutputType>? OutputTypeChanged;
-    // Kept for future restoration of the target display picker (currently hidden).
 #pragma warning disable CS0067
     public event Action<string>? TargetDisplayChanged;
 #pragma warning restore CS0067
@@ -65,10 +64,6 @@ public sealed class PopupPanel : Form
     public double SensitivityValue { set => _sensitivityControl.Value = value; }
     public double SmoothingValue { set => _smoothingControl.Value = value; }
     public double BlinkClampValue { set => _blinkClampControl.Value = value; }
-    /// <summary>
-    /// Sets the highlighted preset button without firing PresetChanged (used on
-    /// initial load and after a reset), mirroring SetTargetDisplay.
-    /// </summary>
     public int PresetIndex
     {
         set => _presetIndex = Math.Clamp(value, 0, 2);
@@ -76,10 +71,6 @@ public sealed class PopupPanel : Form
     }
     public bool SuppressAutoClose { get; set; }
 
-    /// <summary>
-    /// Sets the selected target display by device name (empty = primary).
-    /// Selects the matching combo item without firing TargetDisplayChanged.
-    /// </summary>
     public void SetTargetDisplay(string deviceName)
     {
         if (_displayCombo == null) return;
@@ -93,7 +84,6 @@ public sealed class PopupPanel : Form
         }
     }
 
-    // Kept for future restoration of the target display picker (currently hidden).
 #pragma warning disable CS8602
     private void PopulateDisplayCombo(string selectedDeviceName)
     {
@@ -127,24 +117,14 @@ public sealed class PopupPanel : Form
     protected override void OnShown(EventArgs e)
     {
         base.OnShown(e);
-        // Scale the layout first (DeviceDpi is reliable at OnShown under PMv2),
-        // then center so the scaled size is used for positioning.
         ApplyScale(DeviceDpi / 96f);
         CenterOnScreen();
     }
 
-    /// <summary>
-    /// Scales every control's location and size (and the form size) by the display
-    /// DPI relative to the 96 dpi design baseline. WinForms' PMv2 awareness already
-    /// auto-scales fonts, so scaling the fixed pixel layout by the same factor makes
-    /// the whole panel — window, margins included — follow the Windows display scale.
-    /// </summary>
     private void ApplyScale(float scale)
     {
         if (Math.Abs(scale - 1f) < 0.001f) return;
 
-        // Restore the design baseline first so a repeated DPI change (e.g. moving the
-        // window to a monitor with a different scale) never compounds on the old scale.
         Size = _designSize;
         foreach (var kv in _designLayout)
         {
@@ -173,7 +153,6 @@ public sealed class PopupPanel : Form
             _designLayout[c] = (c.Location, c.Size);
     }
 
-    /// <summary>Centers the panel in the working area of the screen under the cursor.</summary>
     private void CenterOnScreen()
     {
         var screen = Screen.FromPoint(Cursor.Position);
@@ -189,9 +168,6 @@ public sealed class PopupPanel : Form
     {
         FormBorderStyle = FormBorderStyle.FixedSingle;
         StartPosition = FormStartPosition.Manual;
-        // We scale the layout ourselves (see ScaleLayout) so AutoScaleMode stays None:
-        // WinForms' PMv2 awareness already auto-scales fonts, and letting it also
-        // scale this fixed pixel layout would double-scale and fight Minimum/MaximumSize.
         AutoScaleMode = AutoScaleMode.None;
         Size = new Size(392, 650);
         BackColor = Color.FromArgb(28, 28, 30);
@@ -205,8 +181,6 @@ public sealed class PopupPanel : Form
 
         int y = 14;
         var title = new Label { Text = "GazeStick", Font = new Font("Segoe UI", 16f, FontStyle.Bold), ForeColor = Color.White, Location = new Point(16, y), AutoSize = true };
-        // Small donation link (Ko-fi) tucked next to the title. Opened as an
-        // external browser link — a pure donation, fine under Store policy.
         var donate = new LinkLabel
         {
             Text = "Support",
@@ -232,33 +206,7 @@ public sealed class PopupPanel : Form
 
         Controls.AddRange(new Control[] { title, donate, _statusLabel, _beamStatusLabel, _toggleButton });
 
-        // Target display selection is hidden: in practice the monitor Beam tracks
-        // is always the Windows primary, so a separate picker only adds confusion.
-        // Keep the field and SetTargetDisplay for future restoration if a
-        // non-primary Beam target becomes necessary.
-        // var displayTitle = new Label { Text = "Target display", Location = new Point(16, y), Size = new Size(340, 18), Font = new Font("Segoe UI", 10f, FontStyle.Bold), ForeColor = Color.FromArgb(220, 220, 225) };
-        // _displayCombo = new ComboBox { Location = new Point(16, y + 18), Width = 340, DropDownStyle = ComboBoxStyle.DropDownList, DrawMode = DrawMode.OwnerDrawFixed, Font = new Font("Segoe UI", 10f), AccessibleName = "Target display" };
-        // _displayCombo.DrawItem += (_, e) =>
-        // {
-        //     if (e.Index < 0 || e.Index >= _displayCombo.Items.Count) return;
-        //     bool selected = e.Index == _displayCombo.SelectedIndex;
-        //     using var bg = new SolidBrush(selected ? Color.FromArgb(65, 130, 80) : Color.FromArgb(45, 45, 50));
-        //     e.Graphics.FillRectangle(bg, e.Bounds);
-        //     TextRenderer.DrawText(e.Graphics, _displayCombo.Items[e.Index]?.ToString() ?? string.Empty, _displayCombo.Font, e.Bounds,
-        //         selected ? Color.White : Color.FromArgb(230, 230, 235),
-        //         TextFormatFlags.VerticalCenter | TextFormatFlags.Left);
-        // };
-        // PopulateDisplayCombo("");
-        // _displayCombo.SelectedIndexChanged += (_, _) =>
-        // {
-        //     if (_displayCombo.SelectedItem is string deviceName)
-        //         TargetDisplayChanged?.Invoke(deviceName);
-        // };
-        // Controls.AddRange(new Control[] { displayTitle, _displayCombo });
-        // y += 62;
 
-        // Presets: three buttons that save/restore the six adjustable values. The
-        // active preset is highlighted with the same green as the selected output.
         AddSectionLabel("Presets", ref y);
         _presetButtons = new Button[3];
         for (int i = 0; i < 3; i++)
@@ -272,9 +220,6 @@ public sealed class PopupPanel : Form
         Controls.AddRange(_presetButtons);
         y += 36;
 
-        // Adjustable values in a two-column grid to halve the vertical footprint:
-        // each row holds one left (x=16) and one right (x=192) adjuster at the same y,
-        // so four adjusters occupy two rows instead of four.
         _deadzoneControl = AddAdjusterAt("Deadzone", "Neutral radius before stick output begins.", 0.10, 0.0, 0.50, 0.01, 2, 0, y);
         _sensitivityControl = AddAdjusterAt("Sensitivity", "How far you look for full stick deflection.", 2.0, 0.1, 5.0, 0.1, 1, 1, y);
         _deadzoneControl.ValueChanged += value => DeadzoneChanged?.Invoke(value);
@@ -287,8 +232,6 @@ public sealed class PopupPanel : Form
         _blinkClampControl.ValueChanged += value => BlinkClampChanged?.Invoke(value);
         y += 62;
 
-        // Response curve: the curve-type button (left) and its power adjuster
-        // (right) share a grid row, so no separate section label is needed.
         _curveButton = CreateButton("Curve: Linear", new Point(16, y), new Size(164, 32), Color.FromArgb(45, 45, 50));
         _curveButton.AccessibleName = "Cycle response curve";
         _curveButton.Click += (_, _) => CycleCurve();
