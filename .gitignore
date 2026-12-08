@@ -11,6 +11,7 @@ GazeStick-*.zip
 publish/
 publish_test/
 publish-portable/
+dist/
 stdout.txt
 stderr.txt
 .hermes/

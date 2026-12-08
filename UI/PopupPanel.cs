@@ -1,6 +1,7 @@
 using System.Drawing;
 using System.Windows.Forms;
 using GazeStick.Models;
+using GazeStick.Services;
 using System.Diagnostics;
 
 namespace GazeStick.UI;
@@ -257,11 +258,17 @@ public sealed class PopupPanel : Form
         _invertYButton = CreateButton("Vertical camera: Normal (click to invert)", new Point(16, y), new Size(340, 32), Color.FromArgb(45, 45, 50));
         y += 36;
         _autoStartButton = CreateButton("Start with Windows: Off", new Point(16, y), new Size(340, 32), Color.FromArgb(45, 45, 50));
+        if (UpdateChecker.IsMsixInstall)
+            _autoStartButton.AccessibleName = "Start with Windows is managed by Windows. Click to open the Windows startup apps settings.";
         y += 36;
         _hotkeyButton = CreateButton("Toggle hotkey: F9 (click to change)", new Point(16, y), new Size(340, 32), Color.FromArgb(45, 45, 50));
         _invertYButton.Click += (_, _) => { _invertY = !_invertY; UpdateState(); InvertYChanged?.Invoke(_invertY); };
         _hotkeyButton.Click += (_, _) => StartHotkeyCapture();
-        _autoStartButton.Click += (_, _) => { _autoStart = !_autoStart; UpdateState(); AutoStartChanged?.Invoke(_autoStart); };
+        _autoStartButton.Click += (_, _) =>
+        {
+            if (UpdateChecker.IsMsixInstall) { Process.Start(new ProcessStartInfo("ms-settings:startupapps") { UseShellExecute = true }); return; }
+            _autoStart = !_autoStart; UpdateState(); AutoStartChanged?.Invoke(_autoStart);
+        };
         Controls.AddRange(new Control[] { _invertYButton, _hotkeyButton, _autoStartButton });
         y += 36;
 
@@ -331,7 +338,9 @@ public sealed class PopupPanel : Form
         _curveButton.Text = $"Curve: {_curve switch { CurveType.Exponential => "Exponential", CurveType.Logarithmic => "Logarithmic", _ => "Linear" }}";
         _curvePowerControl.Visible = _curve != CurveType.Linear;
         _invertYButton.Text = _invertY ? "Vertical camera: Inverted (click to restore)" : "Vertical camera: Normal (click to invert)";
-        _autoStartButton.Text = _autoStart ? "Start with Windows: On (click to disable)" : "Start with Windows: Off (click to enable)";
+        _autoStartButton.Text = UpdateChecker.IsMsixInstall
+            ? "Start with Windows: managed by Windows"
+            : _autoStart ? "Start with Windows: On (click to disable)" : "Start with Windows: Off (click to enable)";
         SetSelected(_xboxButton, _outputType == OutputType.Xbox360);
         SetSelected(_ds4Button, _outputType == OutputType.DualShock4);
         for (int i = 0; i < _presetButtons.Length; i++)

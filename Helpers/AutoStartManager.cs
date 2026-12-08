@@ -1,4 +1,5 @@
 using Microsoft.Win32;
+using GazeStick.Services;
 
 namespace GazeStick.Helpers;
 
@@ -15,6 +16,7 @@ public static class AutoStartManager
 
     public static bool SetEnabled(bool enabled)
     {
+        if (UpdateChecker.IsMsixInstall) return true;
         try
         {
             using var key = Registry.CurrentUser.OpenSubKey(RunKeyPath, true);

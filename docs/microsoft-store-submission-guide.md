@@ -100,12 +100,15 @@ MSIX의 매니페스트는 스토어 유효성 검사의 대부분을 좌우한�
 | **4** | **개인정보 방침 "아니오"가 안 통함** | "개인정보 미사용" 선택+저장해도 다시 URL 제공 상태로 롤백 | 선언한 기능(runFullTrust 등) 때문에 **방침이 강제**됨. `텍스트 제공`으로 바꿔 사실에 맞는 짧은 방침 텍스트를 입력 (호스팅 불필요) |
 | **5** | **runFullTrust 근거 미입력** | 제출 시 "runFullTrust가 필요한 이유" 필수 질문 | 구체적 API(`SendInput`, 전역 훅, 백그라운드/트레이, 전역 단축키) + "핵심 기능에 필수"를 명시 |
 | **6** | **하위 법주 비어 있으면 조용히 롤백** | 저장했는데 상태가 안 바뀌고, 이전으로 복귀 | **비어 있는 필수(*) 칸**(특히 하위 법주)을 채운 뒤 저장. 빨간 오류가 없어도 롤백의 원인 |
+| **7** | **스토어 버전 자동 실행을 Run 키로 시도** | 포트ABLE 버전이 쓰던 Run 키(`Environment.ProcessPath`)는 MSIX에서 무용지물: exe 경로가 버전이 박힌 WindowsApps 폴더 안이라 업데이트마다 깨지고, 로그인 시(권한 없는 컨텍스트) WindowsApps 실행이 조용히 차단되기도 함 | 매니페스트에 `windows.startupTask` 확장(uap5) 선언 + packaged일 때는 Run 키 쓰기 중단하고 UI를 `ms-settings:startupapps`로 유도 (AltKey 1.3.0에서 학습) |
+
+> **함정 #7 세부**: `uap5:Extension Category="windows.startupTask"`는 `<Application>` 안의 `<Extensions>` 요소 안에 넣고, 스키마 상 **`<uap:VisualElements>` 뒤**에 와야 한다(앞에 두면 패키지 오류). `<Package>` 태그에 `xmlns:uap5="http://schemas.microsoft.com/appx/manifest/uap/windows10/5"`를 추가하고 `IgnorableNamespaces`에 `uap5`를 포함한다. `Enabled="true"`는 로그인 시 자동 시작 기본 활성화(사용자는 설정 > 시작 프로그램에서 off 가능). 시작 작업 상태를 코드에서 읽으려면 WinRT가 필요해 TFM을 `net8.0-windows10.x`로 바꿔야 하므로, packaged UI는 on/off 표시 대신 `ms-settings:startupapps`로 유도한다.
 
 ---
 
 ## 4. AltKey에서 재사용할 아티팩트
 
-- `msix/AppxManifest.xml` — 스토어용 매니페스트 원본 (Publisher GUID, MinVersion=17763 반영됨)
+- `msix/AppxManifest.xml` — 스토어용 매니페스트 원본 (Publisher GUID, MinVersion=17763, windows.startupTask 확장 반영됨)
 - `scripts/package-msix.ps1` — 팩킹+버전 치환 자동화 (regex 수정 포함)
 - `.github/workflows/release.yml` — CI가 같은 `.msix`를 만들어 GitHub Release에 첨부
 - `msix/Assets/` — MSIX 로고 (`Square150x150Logo.png`, `Square44x44Logo.png`, `StoreLogo.png`)
@@ -123,6 +126,7 @@ GazeStick을 Store에 올릴 때 아래만 다시 하면 된다:
   - [ ] `Identity Version` = GazeStick 현재 버전
   - [ ] `TargetDeviceFamily MinVersion` = **10.0.17763.0**
   - [ ] `runFullTrust` capability 포함 (GazeStick도 카메라/전역 입력 등 full-trust 필요)
+  - [ ] `windows.startupTask` 확장(uap5) 선언 — 스토어 버전 자동 실행 (함정 #7)
 - [ ] `package-msix.ps1` 같은 팩킹 스크립트 (버전 regex 함정 #3 주의)
 - [ ] 300×300 **투명** 아이콘 (GazeStick 고해상도 아이콘 다운샘플링)
 - [ ] 스토어 스크린샷 + 짧은/긴 설명
