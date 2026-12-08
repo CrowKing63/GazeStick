@@ -16,9 +16,9 @@
   --border: #30363d;
   --text: #e6edf3;
   --text-muted: #8b949e;
-  --green: #3fb950;
-  --green-hover: #56d364;
-  --green-dim: #238636;
+  --accent: #C4B5FD;
+  --accent-hover: #D6CBFE;
+  --accent-dim: #8B5CF6;
   --amber: #d29922;
   --amber-bg: rgba(210, 153, 34, 0.1);
   --amber-border: rgba(210, 153, 34, 0.4);
@@ -52,7 +52,7 @@ body {
   left: -50%;
   width: 200%;
   height: 200%;
-  background: radial-gradient(ellipse at 50% 50%, rgba(63, 185, 80, 0.03) 0%, transparent 50%);
+  background: radial-gradient(ellipse at 50% 50%, rgba(196, 181, 253, 0.03) 0%, transparent 50%);
   pointer-events: none;
 }
 
@@ -106,7 +106,7 @@ body {
   border-radius: var(--radius-sm);
 }
 
-.nav-cta:hover { border-color: var(--green); color: var(--green) !important; }
+.nav-cta:hover { border-color: var(--accent); color: var(--accent) !important; }
 
 @media (max-width: 640px) {
   .nav-links a:not(.nav-cta) { display: none; }
@@ -127,11 +127,11 @@ body {
   align-items: center;
   gap: 8px;
   padding: 6px 12px 6px 8px;
-  background: rgba(63, 185, 80, 0.1);
-  border: 1px solid rgba(63, 185, 80, 0.3);
+  background: rgba(196, 181, 253, 0.1);
+  border: 1px solid rgba(196, 181, 253, 0.3);
   border-radius: 20px;
   font-size: 0.82rem;
-  color: var(--green);
+  color: var(--accent);
   margin-bottom: 20px;
 }
 
@@ -142,7 +142,7 @@ body {
   font-weight: 800;
   letter-spacing: -0.03em;
   margin-bottom: 16px;
-  background: linear-gradient(135deg, var(--green) 0%, #2ea043 100%);
+  background: linear-gradient(135deg, var(--accent) 0%, #8B5CF6 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -189,7 +189,7 @@ body {
 
 .hero-points li::before {
   content: '\2713';
-  color: var(--green);
+  color: var(--accent);
   font-weight: 700;
   flex-shrink: 0;
   margin-top: 1px;
@@ -209,8 +209,8 @@ body {
 }
 
 .hero-demos .video-wrapper {
-  border-color: rgba(63, 185, 80, 0.25);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(63, 185, 80, 0.15);
+  border-color: rgba(196, 181, 253, 0.25);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(196, 181, 253, 0.15);
 }
 
 .device {
@@ -218,7 +218,7 @@ body {
   border: 1px solid var(--border);
   border-radius: 16px;
   padding: 14px;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(63, 185, 80, 0.15);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(196, 181, 253, 0.15);
   width: 100%;
   max-width: 320px;
 }
@@ -245,7 +245,7 @@ body {
 .glance-item .n {
   font-size: 1.6rem;
   font-weight: 800;
-  color: var(--green);
+  color: var(--accent);
 }
 
 .glance-item .l {
@@ -308,14 +308,14 @@ body {
 }
 
 .btn-primary {
-  background: var(--green);
+  background: var(--accent);
   color: var(--bg);
-  box-shadow: 0 0 20px rgba(63, 185, 80, 0.3);
+  box-shadow: 0 0 20px rgba(196, 181, 253, 0.3);
 }
 
 .btn-primary:hover {
-  background: var(--green-hover);
-  box-shadow: 0 0 30px rgba(63, 185, 80, 0.5);
+  background: var(--accent-hover);
+  box-shadow: 0 0 30px rgba(196, 181, 253, 0.5);
   transform: translateY(-1px);
 }
 
@@ -352,7 +352,7 @@ body {
 }
 
 .hero-video-card:hover {
-  border-color: var(--green);
+  border-color: var(--accent);
   transform: translateY(-1px);
 }
 
@@ -365,7 +365,7 @@ body {
 
 .play-icon {
   font-size: 24px;
-  color: var(--green);
+  color: var(--accent);
   flex-shrink: 0;
 }
 
@@ -444,12 +444,12 @@ body {
   display: inline-block;
   margin-bottom: 16px;
   padding: 6px 14px;
-  background: rgba(63, 185, 80, 0.1);
-  border: 1px solid rgba(63, 185, 80, 0.3);
+  background: rgba(196, 181, 253, 0.1);
+  border: 1px solid rgba(196, 181, 253, 0.3);
   border-radius: 20px;
   font-size: 0.85rem;
   font-weight: 600;
-  color: var(--green);
+  color: var(--accent);
 }
 
 .overview-video .video-wrapper {
@@ -460,8 +460,8 @@ body {
   overflow: hidden;
   border: 1px solid var(--border);
   background: var(--surface);
-  border-color: rgba(63, 185, 80, 0.25);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(63, 185, 80, 0.15);
+  border-color: rgba(196, 181, 253, 0.25);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(196, 181, 253, 0.15);
 }
 
 .overview-video .video-wrapper iframe {
@@ -532,12 +532,12 @@ body {
 }
 
 .flow-item.highlight {
-  border-color: var(--green);
-  box-shadow: 0 0 0 1px var(--green);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
 }
 
 .flow-arrow {
-  color: var(--green);
+  color: var(--accent);
   font-size: 24px;
   font-weight: 300;
   flex-shrink: 0;
@@ -559,7 +559,7 @@ body {
 }
 
 .feature-card:hover {
-  border-color: var(--green);
+  border-color: var(--accent);
   transform: translateY(-2px);
 }
 
@@ -567,7 +567,7 @@ body {
   font-size: 24px;
   margin-bottom: 16px;
   display: inline-block;
-  background: rgba(63, 185, 80, 0.1);
+  background: rgba(196, 181, 253, 0.1);
   padding: 10px;
   border-radius: var(--radius-sm);
   line-height: 1;
@@ -619,7 +619,7 @@ body {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: var(--green);
+  background: var(--accent);
   color: var(--bg);
   font-weight: 700;
   font-size: 0.9rem;
@@ -639,7 +639,7 @@ body {
 }
 
 .prereq-card a {
-  color: var(--green);
+  color: var(--accent);
   text-decoration: none;
   font-weight: 500;
   font-size: 0.9rem;
@@ -677,7 +677,7 @@ body {
   width: 38px;
   height: 38px;
   border-radius: 50%;
-  background: var(--green);
+  background: var(--accent);
   color: var(--bg);
   display: flex;
   align-items: center;
@@ -910,7 +910,7 @@ body {
 }
 
 .combination a {
-  color: var(--green);
+  color: var(--accent);
   text-decoration: none;
 }
 
@@ -935,7 +935,7 @@ body {
 .read-first strong { color: var(--amber); }
 
 .read-first a {
-  color: var(--green);
+  color: var(--accent);
   text-decoration: none;
   font-weight: 500;
 }
@@ -1038,7 +1038,7 @@ body {
 }
 
 .footer-links a:hover {
-  color: var(--green);
+  color: var(--accent);
 }
 
 .footer .license {
@@ -1052,7 +1052,7 @@ body {
 }
 
 .footer .license a:hover {
-  color: var(--green);
+  color: var(--accent);
 }
 
 /* Config Table */
@@ -1087,8 +1087,8 @@ body {
 .config-table code {
   font-family: "SF Mono", "Cascadia Code", "Fira Code", monospace;
   font-size: 0.8rem;
-  color: var(--green);
-  background: rgba(63, 185, 80, 0.08);
+  color: var(--accent);
+  background: rgba(196, 181, 253, 0.08);
   padding: 2px 6px;
   border-radius: 4px;
 }
@@ -1412,8 +1412,8 @@ body {
     </p>
 
     <div class="prereq-grid">
-      <div class="prereq-card" style="border-color: var(--green);">
-        <span class="num" style="background: var(--green);">S</span>
+      <div class="prereq-card" style="border-color: var(--accent);">
+        <span class="num" style="background: var(--accent);">S</span>
         <h3>Microsoft Store <span class="badge" style="font-size: 0.65rem;">Easiest</span></h3>
         <p>The simplest way to install. GazeStick is available in the <a href="https://apps.microsoft.com/detail/9N3B44LMZ1H1" target="_blank" rel="noopener">Microsoft Store</a>, and updates are handled automatically by the Store — no manual version management.</p>
         <a href="https://apps.microsoft.com/detail/9N3B44LMZ1H1" target="_blank" rel="noopener">
@@ -1607,9 +1607,9 @@ document.addEventListener('DOMContentLoaded', function() {
     theme: 'dark',
     themeVariables: {
       primaryColor: '#161b22',
-      primaryBorderColor: '#3fb950',
+      primaryBorderColor: '#C4B5FD',
       primaryTextColor: '#e6edf3',
-      lineColor: '#3fb950',
+      lineColor: '#C4B5FD',
       secondaryColor: '#0d1117',
       tertiaryColor: '#161b22',
       fontSize: '14px'
