@@ -5,6 +5,7 @@ from PIL import Image, ImageDraw
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 MASTER_PATH = os.path.join(ROOT, 'Resources', 'icon-master.png')
 ICO_PATH = os.path.join(ROOT, 'Resources', 'icon.ico')
+SITE_ICO_PATH = os.path.join(ROOT, 'docs', 'favicon.ico')
 S = 512
 SS = 2
 BG = (19, 19, 23, 255)
@@ -12,6 +13,7 @@ LAV = (196, 181, 253, 255)
 ICO_SIZES = (16, 32, 48, 256)
 TARGETS = [
     ('docs/assets/icon.png', 256),
+    ('docs/apple-touch-icon.png', 180),
     ('msix/Assets/Square150x150Logo.png', 150),
     ('msix/Assets/Square44x44Logo.png', 44),
     ('msix/Assets/StoreLogo.png', 50),
@@ -48,8 +50,9 @@ def probe(master):
 def save_ico(master):
     frames = {s: down(master, s) for s in ICO_SIZES}
     extras = [frames[s] for s in ICO_SIZES if s != 256]
-    frames[256].save(ICO_PATH, format='ICO',
-                     sizes=[(s, s) for s in ICO_SIZES], append_images=extras)
+    for path in (ICO_PATH, SITE_ICO_PATH):
+        frames[256].save(path, format='ICO',
+                         sizes=[(s, s) for s in ICO_SIZES], append_images=extras)
 
 
 def verify_ico():
