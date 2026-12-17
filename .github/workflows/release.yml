@@ -13,10 +13,10 @@ jobs:
     runs-on: windows-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Setup .NET 8
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 8.0.x
 
@@ -53,7 +53,7 @@ jobs:
         run: iscc scripts/setup.iss /DMyAppVersion="${{ env.RELEASE_VERSION }}" /DSourcePath="$Env:GITHUB_WORKSPACE\publish-installer"
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: |
             GazeStick-portable-*.zip
@@ -92,9 +92,9 @@ jobs:
     runs-on: windows-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '8.0.x'
 
@@ -123,7 +123,7 @@ jobs:
         run: scripts/package-msix.ps1 -Version "${{ github.ref_name }}" -BuildDir dist/publish-msix
 
       - name: Upload MSIX as workflow artifact (Store submission)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: GazeStick-msix-${{ github.ref_name }}
           path: dist/GazeStick-*.msix
